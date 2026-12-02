@@ -65,7 +65,7 @@ description: 全プロジェクトのフィードバックメモリを横断で�
   - 既存スキル・CLAUDE.md への追記・修正・削除
   - 新しいスキルの新規作成 (`anthropic-skills:skill-creator` を使う。名前はユーザーに候補を出して選んでもらう)
   - hook や textlint の検査の追加・修正 (`~/.dotfiles/claude/hooks/`・`~/.dotfiles/claude/textlint/`)
-- 承認された案はそのターンで編集し、差分を報告して止める。次の案は次のターンで出す
+- 承認された案はそのターンで編集し、報告して止める。次の案は次のターンで出す
 
 ### 6. スキルを変えたら検証する
 
