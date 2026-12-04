@@ -23,7 +23,7 @@ PR の基本情報を取る。`url` から読み取れる `{owner}/{repo}` は�
 gh pr view {pr_number} --json title,body,author,baseRefName,headRefName,url,additions,deletions,labels,state,isDraft
 ```
 
-`state` が `CLOSED` か `MERGED` なら、始めずに報告する。閉じた PR への投稿を防ぐため。`isDraft` が真なら、レビューしてよいかをユーザーに確かめる。
+`state` が `CLOSED` か `MERGED` なら、始めずに報告する。閉じた PR への投稿を防ぐため。`isDraft` が真なら、ドラフトであることを、投稿の前の報告に書く。
 
 ### 2. PR の情報を集める
 
@@ -60,7 +60,7 @@ gh pr diff {pr_number} --name-only
 gh pr diff {pr_number}
 ```
 
-ファイルが多いときは、実装と設定のファイルを優先し、自動生成ファイル・lock ファイル・バイナリは除く。特定のファイルだけ読むときは `gh pr diff {pr_number} -- {file_path}`。差分が大きすぎるときは、ユーザーに確認して範囲を絞る。
+ファイルが多いときは、実装と設定のファイルを優先し、自動生成ファイル・lock ファイル・バイナリは除く。特定のファイルだけ読むときは `gh pr diff {pr_number} -- {file_path}`。差分が大きすぎて読み切れないときは、優先の順に読める範囲まで読み、読み切れなかった実装と設定のファイルを、除外したファイルと分けて、投稿の前の報告の承認可否の直後に書く。
 
 #### 2.4 ベースブランチの規約
 
