@@ -100,15 +100,24 @@ else
   echo "  npm not found; skipped textlint install (textlint hooks do nothing until installed)"
 fi
 
-# adopt-harness・share-harness・leak-guard は、ほかの人にも配るプラグイン harness-toolkit から入れる
+# grow-harness・refactor-harness・share-harness・leak-guard は、ほかの人にも配るプラグイン harness-toolkit から入れる
 if (( $+commands[claude] && $+commands[jq] )); then
   # 開発中に手元のディレクトリから足した同じ名前のマーケットプレイスがあると、取得元の違う add は失敗するので、名前があれば足さない
   if ! jq -e 'has("hidekuro")' "${CLAUDE_DIR}/plugins/known_marketplaces.json" >/dev/null 2>&1; then
     claude plugin marketplace add hidekuro/harness-toolkit
   fi
-  # claude の起動には数秒かかり dot pull のたびに待たされるので、入っていれば install を実行しない
+  # claude の起動には数秒かかり dot pull のたびに待たされるので、入っていないときと、GitHub に新しいコミットがあるときだけ実行する
   if ! jq -e '.plugins | has("harness-toolkit@hidekuro")' "${CLAUDE_DIR}/plugins/installed_plugins.json" >/dev/null 2>&1; then
     claude plugin install harness-toolkit@hidekuro
+  elif jq -e '.hidekuro.source.source == "github"' "${CLAUDE_DIR}/plugins/known_marketplaces.json" >/dev/null; then
+    installed_commit=$(jq -r '.plugins["harness-toolkit@hidekuro"][0].gitCommitSha // empty' "${CLAUDE_DIR}/plugins/installed_plugins.json")
+    # 通信できないときは空になり、更新せずに先へ進む
+    latest_commit=$(git ls-remote https://github.com/hidekuro/harness-toolkit.git HEAD 2>/dev/null | cut -f 1)
+    if [[ -n "${installed_commit}" && -n "${latest_commit}" && "${installed_commit}" != "${latest_commit}" ]]; then
+      if ! claude plugin marketplace update hidekuro || ! claude plugin update harness-toolkit@hidekuro; then
+        echo "  Warning: failed to update the harness-toolkit plugin" >&2
+      fi
+    fi
   fi
 else
   echo "  claude or jq not found; skipped installing the harness-toolkit plugin"
