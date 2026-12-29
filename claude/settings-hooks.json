@@ -36,6 +36,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 ~/.claude/hooks/require-japanese-description.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 ~/.claude/hooks/textlint-commit-message.py",
             "if": "Bash(git *)",
             "timeout": 30
